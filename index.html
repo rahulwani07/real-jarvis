@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <title>Jarvis AI - Futuristic Space Theme</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Share+Tech+Mono&display=swap');
+    /* Reset */
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      user-select: none;
+    }
+    body, html {
+      height: 100%;
+      background: radial-gradient(ellipse at bottom, #0b0c17 0%, #000010 80%);
+      overflow: hidden;
+      font-family: 'Orbitron', 'Share Tech Mono', monospace, sans-serif;
+      color: #33ccff;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      cursor: default;
+    }
+
+    /* Starfield background */
+    #starfield {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: black;
+      overflow: hidden;
+      z-index: 0;
+    }
+    canvas#stars {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+    }
+
+    /* Container */
+    #container {
+      position: relative;
+      max-width: 520px;
+      height: 720px;
+      margin: 40px auto 50px;
+      background: linear-gradient(135deg, rgba(12,26,48,0.85), rgba(5,12,22,0.95));
+      border-radius: 32px;
+      box-shadow:
+        0 0 50px #33ccff,
+        inset 0 0 70px #6644ff;
+      padding: 32px 40px;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      user-select: none;
+    }
+
+    /* Header */
+    #header {
+      font-size: 3rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.3em;
+      color: #00ffff;
+      text-shadow:
+        0 0 8px #00ffff,
+        0 0 24px #33ccff,
+        0 0 32px #6644ff;
+      margin-bottom: 38px;
+      font-family: 'Orbitron', monospace;
+      user-select: none;
+    }
+
+    /* System info console */
+    #sysinfo {
+      flex: 1;
+      background: rgba(0,0,30,0.6);
+      border-radius: 20px;
+      padding: 22px 28px;
+      box-shadow:
+        inset 0 0 30px #3399ff88,
+        inset 0 0 60px #6644ff88;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #66eeff;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      user-select: text;
+      border: 1.5px solid #33ccff55;
+      filter: drop-shadow(0 0 12px #33ccffaa);
+    }
+
+    /* Voice button */
+    #voice-btn {
+      margin-top: 32px;
+      width: 80px;
+      height: 80px;
+      align-self: center;
+      border-radius: 50%;
+      border: 3px solid #33ccff;
+      background: transparent;
+      color: #33ccff;
+      font-size: 2.8rem;
+      box-shadow:
+        0 0 20px #33ccff,
+        inset 0 0 10px #33ccff;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+      filter: drop-shadow(0 0 8px #33ccffcc);
+    }
+    #voice-btn.listening {
+      animation: pulse-glow 1.8s infinite alternate;
+      border-color: #8844ff;
+      color: #8844ff;
+      box-shadow:
+        0 0 45px #8844ff,
+        inset 0 0 18px #8844ff;
+      filter: drop-shadow(0 0 18px #8844ff);
+      transform: scale(1.08);
+    }
+    #voice-btn:focus {
+      outline: none;
+      box-shadow:
+        0 0 40px #33ccffaa,
+        0 0 60px #8844ff;
+    }
+
+    @keyframes pulse-glow {
+      0% {filter: drop-shadow(0 0 10px #8844ff);}
+      100% {filter: drop-shadow(0 0 25px #aa66ff);}
+    }
+
+    /* Radar effect */
+    #radar {
+      pointer-events: none;
+      position: fixed;
+      top: 50%; left: 50%;
+      width: 650px; height: 650px;
+      margin-left: -325px; margin-top: -325px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, rgba(50, 140, 255, 0.06) 0%, transparent 75%),
+        repeating-conic-gradient(
+          from 0deg,
+          rgba(50, 140, 255, 0.05) 0deg 2deg,
+          transparent 2deg 14deg
+        );
+      box-shadow:
+        0 0 50px #5599ff44,
+        inset 0 0 40px #4466ff44;
+      animation: radar-rotate 8s linear infinite;
+      filter: blur(1.4px);
+      z-index: 1;
+    }
+    @keyframes radar-rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Waveform canvas */
+    #waveform {
+      position: fixed;
+      bottom: 140px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 460px;
+      height: 80px;
+      border-radius: 16px;
+      background: rgba(0, 0, 40, 0.4);
+      box-shadow:
+        inset 0 0 25px #3399ff88,
+        inset 0 0 45px #8844ff88;
+      filter: drop-shadow(0 0 18px #33ccffcc);
+      z-index: 10;
+      user-select: none;
+    }
+
+    /* System status lights */
+    #lights {
+      position: fixed;
+      bottom: 22px;
+      right: 36px;
+      display: flex;
+      gap: 16px;
+      user-select: none;
+      z-index: 12;
+    }
+    .light {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      box-shadow: 0 0 15px;
+      animation: blink 3.8s infinite ease-in-out;
+    }
+    .blue { background: #33ccff; box-shadow: 0 0 20px #33ccff; animation-delay: 0s; }
+    .green { background: #6cff6c; box-shadow: 0 0 20px #6cff6c; animation-delay: 1.6s; }
+    .red { background: #ff4444; box-shadow: 0 0 20px #ff4444; animation-delay: 3.2s; }
+    @keyframes blink {
+      0%, 50%, 100% { opacity: 1; }
+      25%, 75% { opacity: 0.3; }
+    }
+
+    /* Debug Console */
+    #debug-console {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%; max-height: 200px;
+      background: rgba(0,0,0,0.9);
+      color: #33ccff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      overflow-y: auto;
+      padding: 10px 16px;
+      z-index: 10000;
+      display: none;
+      user-select: text;
+      border-top: 1px solid #33ccff66;
+      box-shadow: inset 0 0 12px #33ccff88;
+    }
+    #debug-toggle-btn {
+      position: fixed;
+      bottom: 210px;
+      left: 16px;
+      padding: 7px 14px;
+      background: #33ccff;
+      border: none;
+      border-radius: 14px;
+      color: #001f33;
+      font-family: 'Share Tech Mono', monospace;
+      cursor: pointer;
+      user-select: none;
+      z-index: 10001;
+      box-shadow:
+        0 0 18px #33ccffcc;
+      transition: background-color 0.3s ease;
+    }
+    #debug-toggle-btn:hover {
+      background-color: #66e6ff;
+    }
+
+    /* Tips panel */
+    #tips-panel {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: rgba(50, 120, 180, 0.15);
+      border: 1.5px solid #33ccff99;
+      border-radius: 16px;
+      padding: 18px 26px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem;
+      color: #33ccffcc;
+      max-width: 320px;
+      user-select: none;
+      box-shadow: 0 0 20px #33ccff77;
+      z-index: 10002;
+    }
+    #tips-panel b {
+      color: #33ccff;
+    }
+  </style>
+</head>
+<body>
+  <div id="starfield"><canvas id="stars"></canvas></div>
+
+  <div id="radar" aria-hidden="true"></div>
+
+  <div id="container" role="main" aria-label="Jarvis AI Voice Interface">
+    <div id="header" aria-live="polite" aria-atomic="true" tabindex="0">J.A.R.V.I.S.</div>
+
+    <pre id="sysinfo" role="log" aria-live="polite" aria-atomic="true">
+Loading system info...
+    </pre>
+
+    <button id="voice-btn" aria-pressed="false" aria-label="Toggle Voice Input" title="Click to Start/Stop Listening">🎤</button>
+
+    <div id="lights" aria-hidden="true">
+      <div class="light blue"></div>
+      <div class="light green"></div>
+      <div class="light red"></div>
+    </div>
+  </div>
+
+  <canvas id="waveform" aria-hidden="true"></canvas>
+
+  <button id="debug-toggle-btn" aria-pressed="false" aria-label="Toggle Debug Console">Console</button>
+  <div id="debug-console" aria-live="polite" aria-atomic="false"></div>
+
+  <div id="tips-panel" aria-hidden="true">
+    <b>Jarvis AI Tips:</b><br>
+    • Click 🎤 to start/stop voice input.<br>
+    • Speak naturally; wait for Jarvis to respond.<br>
+    • Voice only — no typing needed.<br>
+    • Use Chrome or Edge for best support.<br>
+    • API errors show in debug console.<br>
+    • Toggle debug console with "Console" button.<br>
+    • Enjoy your AI assistant!
+  </div>
+
+  <script>
+  (() => {
+    // ===== CONFIG =====
+    const API_KEY = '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'; // <-- Replace with your OpenRouter API key
+
+    // ===== DOM =====
+    const sysinfoEl = document.getElementById('sysinfo');
+    const voiceBtn = document.getElementById('voice-btn');
+    const debugConsole = document.getElementById('debug-console');
+    const debugToggleBtn = document.getElementById('debug-toggle-btn');
+    const waveformCanvas = document.getElementById('waveform');
+    const waveformCtx = waveformCanvas.getContext('2d');
+    const starsCanvas = document.getElementById('stars');
+    const starsCtx = starsCanvas.getContext('2d');
+
+    // Resize waveform canvas
+    function resizeCanvas() {
+      waveformCanvas.width = waveformCanvas.clientWidth * devicePixelRatio;
+      waveformCanvas.height = waveformCanvas.clientHeight * devicePixelRatio;
+      waveformCtx.scale(devicePixelRatio, devicePixelRatio);
+
+      starsCanvas.width = starsCanvas.clientWidth * devicePixelRatio;
+      starsCanvas.height = starsCanvas.clientHeight * devicePixelRatio;
+      starsCtx.scale(devicePixelRatio, devicePixelRatio);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // ===== STARFIELD ANIMATION =====
+    const starsCount = 150;
+    const stars = [];
+    for (let i=0; i<starsCount; i++) {
+      stars.push({
+        x: Math.random() * starsCanvas.width,
+        y: Math.random() * starsCanvas.height,
+        size: Math.random() * 1.5 + 0.5,
+        speed: Math.random() * 0.4 + 0.05,
+        alpha: Math.random() * 0.7 + 0.3,
+      });
+    }
+    function drawStars() {
+      starsCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      for (let star of stars) {
+        starsCtx.beginPath();
+        starsCtx.fillStyle = `rgba(51,204,255,${star.alpha.toFixed(2)})`;
+        starsCtx.shadowColor = 'rgba(51,204,255,0.8)';
+        starsCtx.shadowBlur = 4;
+        starsCtx.arc(star.x, star.y, star.size, 0, Math.PI*2);
+        starsCtx.fill();
+        // move star down, wrap around
+        star.y += star.speed;
+        if (star.y > starsCanvas.height) star.y = 0;
+      }
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+
+    // ===== SYSTEM INFO =====
+    function updateSysInfo(status) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+      const ua = navigator.userAgent;
+      const platform = navigator.platform;
+      sysinfoEl.textContent =
+`[ SYSTEM INFO ]
+
+Time: ${timeStr}
+Browser: ${ua}
+Platform: ${platform}
+Mic Status: ${status}
+`;
+    }
+    updateSysInfo('Idle');
+
+    // Update time every second
+    setInterval(() => {
+      const currentText = sysinfoEl.textContent;
+      const micStatusLine = currentText.split('\n').find(line => line.startsWith('Mic Status:')) || 'Mic Status: Idle';
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+      const ua = navigator.userAgent;
+      const platform = navigator.platform;
+      sysinfoEl.textContent =
+`[ SYSTEM INFO ]
+
+Time: ${timeStr}
+Browser: ${ua}
+Platform: ${platform}
+${micStatusLine}
+`;
+    }, 1000);
+
+    // ===== DEBUG CONSOLE =====
+    debugToggleBtn.addEventListener('click', () => {
+      if (debugConsole.style.display === 'none') {
+        debugConsole.style.display = 'block';
+        debugToggleBtn.setAttribute('aria-pressed', 'true');
+      } else {
+        debugConsole.style.display = 'none';
+        debugToggleBtn.setAttribute('aria-pressed', 'false');
+      }
+    });
+
+    function logDebug(msg) {
+      debugConsole.textContent += msg + '\n';
+      debugConsole.scrollTop = debugConsole.scrollHeight;
+    }
+
+    // ===== SPEECH SYNTHESIS =====
+    function speak(text) {
+      if (!window.speechSynthesis) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // ===== OPENROUTER API CALL =====
+    async function callOpenRouter(message) {
+      logDebug(`[REQUEST] ${message}`);
+      const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${API_KEY}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [
+            { role: 'system', content: 'You are Jarvis, an AI assistant that answers questions in detailed, informative, and engaging manner.' },
+            { role: 'user', content: message }
+          ],
+          max_tokens: 700
+        })
+      });
+      const text = await resp.text();
+      logDebug(`[RESPONSE] ${text}`);
+      if (!resp.ok) {
+        throw new Error(text);
+      }
+      const data = JSON.parse(text);
+      return data.choices[0].message.content;
+    }
+
+    // ===== SPEECH RECOGNITION =====
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      voiceBtn.disabled = true;
+      voiceBtn.title = "Speech Recognition Not Supported";
+      voiceBtn.textContent = "⚠️";
+      updateSysInfo('Not Supported');
+      alert('Speech Recognition is not supported in this browser.');
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    // Audio Context for waveform
+    let audioContext = null;
+    let analyser = null;
+    let micStream = null;
+    let animationId = null;
+
+    // Waveform smoothing
+    let smoothingFactor = 0.8;
+
+    // Start audio analysis
+    async function startAudioAnalysis() {
+      if (audioContext) return; // already started
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioContext = new AudioContext();
+        const source = audioContext.createMediaStreamSource(micStream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+        drawWaveform();
+      } catch(e) {
+        logDebug('Microphone access denied or error');
+        updateSysInfo('Mic access denied');
+      }
+    }
+
+    // Stop audio analysis
+    function stopAudioAnalysis() {
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+      if (audioContext) {
+        audioContext.close();
+        audioContext = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      waveformCtx.clearRect(0, 0, waveformCanvas.width, waveformCanvas.height);
+    }
+
+    // Draw waveform
+    function drawWaveform() {
+      if (!analyser) return;
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      analyser.getByteTimeDomainData(dataArray);
+
+      waveformCtx.clearRect(0, 0, waveformCanvas.width, waveformCanvas.height);
+
+      waveformCtx.lineWidth = 2;
+      waveformCtx.strokeStyle = 'rgba(102, 230, 255, 0.9)';
+      waveformCtx.beginPath();
+
+      const sliceWidth = waveformCanvas.width / bufferLength;
+      let x = 0;
+      for(let i=0; i<bufferLength; i++) {
+        let v = dataArray[i] / 128.0;
+        let y = v * waveformCanvas.height / 2;
+        if (i === 0) {
+          waveformCtx.moveTo(x, y);
+        } else {
+          waveformCtx.lineTo(x, y);
+        }
+        x += sliceWidth;
+      }
+      waveformCtx.lineTo(waveformCanvas.width, waveformCanvas.height/2);
+      waveformCtx.stroke();
+
+      animationId = requestAnimationFrame(drawWaveform);
+    }
+
+    // Voice control variables
+    let recognizing = false;
+
+    // Recognition events
+    recognition.addEventListener('start', () => {
+      recognizing = true;
+      voiceBtn.classList.add('listening');
+      updateSysInfo('Listening...');
+      startAudioAnalysis();
+    });
+
+    recognition.addEventListener('end', () => {
+      recognizing = false;
+      voiceBtn.classList.remove('listening');
+      updateSysInfo('Processing...');
+      stopAudioAnalysis();
+    });
+
+    recognition.addEventListener('error', (event) => {
+      recognizing = false;
+      voiceBtn.classList.remove('listening');
+      updateSysInfo('Error: ' + event.error);
+      stopAudioAnalysis();
+      logDebug('[Recognition error] ' + event.error);
+    });
+
+    recognition.addEventListener('result', async (event) => {
+      const transcript = event.results[0][0].transcript.trim();
+      updateSysInfo(`You said: "${transcript}"\nWaiting for Jarvis...`);
+      logDebug(`[User] ${transcript}`);
+
+      try {
+        const response = await callOpenRouter(transcript);
+        logDebug(`[Jarvis] ${response}`);
+        speak(response);
+        updateSysInfo(`Jarvis: ${response}`);
+      } catch (e) {
+        updateSysInfo('API Error or Network Issue');
+        logDebug('[API Error] ' + e.message);
+        speak('Sorry, I could not get a response.');
+      }
+    });
+
+    // Voice button click handler
+    voiceBtn.addEventListener('click', () => {
+      if (recognizing) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    });
+
+  })();
+  </script>
+
+</body>
+</html>
